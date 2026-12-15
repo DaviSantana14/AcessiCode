@@ -360,6 +360,43 @@ input[type="checkbox"], input[type="radio"] { flex: none; width: 1.2rem; height:
 input:focus-visible, select:focus-visible, iframe:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .output-panel iframe:focus-visible { outline-offset: -4px; }
 
+body { overflow-x: hidden; }
+p, dd, li, strong, .track-copy, .course-row > span:nth-child(2) {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+h1, h2, h3, p {
+  text-wrap: pretty;
+}
+.main-content {
+  min-width: 0;
+}
+.button {
+  text-align: center;
+  white-space: normal;
+}
+.resume-description,
+.concept-summary,
+.reference-section > p,
+.assessment-result > p {
+  line-height: 1.55;
+}
+.assessment-fields > fieldset label,
+.demo-form fieldset label,
+.preference-list label {
+  align-items: flex-start;
+  text-align: left;
+}
+.assessment-fields > fieldset label,
+.demo-form fieldset label {
+  line-height: 1.35;
+}
+.assessment-fields > fieldset label input,
+.demo-form fieldset label input,
+.preference-list label input {
+  margin-top: .15rem;
+}
+
 @media (max-width: 52rem) {
   .container { width: calc(100% - 2.5rem); }
   .dashboard { padding-top: 2.35rem; }
@@ -387,8 +424,26 @@ input:focus-visible, select:focus-visible, iframe:focus-visible { outline: 3px s
 @media (max-width: 42rem) {
   .header-inner { gap: 0 .55rem; }
   .main-nav { gap: .55rem 1.35rem; }
-  .header-actions { grid-column: 1 / -1; grid-row: 3; justify-content: space-between; flex-wrap: wrap; padding-bottom: .55rem; }
-  .header-link { margin-inline-start: auto; }
+  .header-actions {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    width: 100%;
+    gap: .35rem;
+    padding-bottom: .55rem;
+  }
+  .header-actions .contrast-button,
+  .header-actions .header-link {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding-inline: .35rem;
+    text-align: center;
+    white-space: normal;
+  }
+  .header-link { justify-content: center; }
   .main-nav a { min-height: 2.85rem; }
   .dashboard-intro, .resume-lesson { grid-template-columns: minmax(0, 1fr); }
   .overall-progress { width: min(100%, 15rem); border-left: 0; padding: 0; }
@@ -402,6 +457,41 @@ input:focus-visible, select:focus-visible, iframe:focus-visible { outline: 3px s
   .track-progress { grid-column: 2; grid-row: 2; width: min(100%, 8rem); }
   .track-arrow { grid-column: 3; grid-row: 1 / 3; width: 2.15rem; height: 2.15rem; }
   .track-summary { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+  .lesson-heading {
+    align-items: flex-start;
+  }
+  .lesson-heading > div {
+    min-width: 0;
+  }
+  .lesson-heading .lesson-time {
+    width: 100%;
+  }
+  .instruction {
+    align-items: flex-start;
+  }
+  .practice-heading {
+    align-items: flex-start;
+  }
+  .practice-heading > span {
+    text-align: right;
+  }
+  .course-row {
+    align-items: start;
+  }
+  .course-row > span:nth-child(2) {
+    min-width: 0;
+  }
+  .map-row {
+    grid-template-columns: minmax(7.5rem, .8fr) minmax(0, 1.2fr);
+  }
+  .demo-form,
+  .preference-list,
+  .demo-card {
+    width: 100%;
+  }
+  .account-details > div {
+    align-items: start;
+  }
 }
 
 @media (max-width: 25rem) {
@@ -410,6 +500,23 @@ input:focus-visible, select:focus-visible, iframe:focus-visible { outline: 3px s
   .brand-symbol { width: 2rem; height: 2rem; }
   .contrast-button { font-size: .92rem; padding-inline: .46rem; }
   .main-nav { gap: 1.2rem; }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.45rem; }
+  .header-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .header-actions .header-link {
+    grid-column: 1 / -1;
+  }
+  .resume-copy {
+    padding-inline: 1.05rem;
+  }
+  .resume-actions {
+    align-items: stretch;
+  }
+  .resume-actions .button {
+    width: 100%;
+  }
   .track-copy strong { font-size: 1.05rem; }
   .examples { grid-template-columns: minmax(0, 1fr); }
   .student-table { font-size: .88rem; }
@@ -417,6 +524,25 @@ input:focus-visible, select:focus-visible, iframe:focus-visible { outline: 3px s
   .course-row { grid-template-columns: 1.65rem minmax(0, 1fr) auto; }
   .course-row > span:nth-child(3) { grid-column: 2; grid-row: 2; }
   .course-row > svg { grid-column: 3; grid-row: 1 / 3; }
+  .map-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .map-row dd {
+    border-left: 0;
+    border-top: 1px solid var(--deep-line);
+  }
+  .map-main dd {
+    border-top-color: var(--map-divider);
+  }
+  .account-details > div {
+    grid-template-columns: minmax(5.5rem, .55fr) minmax(0, 1fr);
+  }
+  .shortcut-list > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shortcut-list dd {
+    padding-left: .3rem;
+  }
 }
 
 @media (max-width: 35rem) {

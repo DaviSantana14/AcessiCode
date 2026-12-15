@@ -21,28 +21,81 @@ export function AccessForm({ initialRole }: { initialRole: Role }) {
   const creating = mode === "criar";
 
   const questions = [
-    { id: "html", title: "HTML semântico", text: "Estruturo páginas com main, section, header, nav e títulos." },
-    { id: "aria", title: "WAI-ARIA", text: "Uso nome, função e estado acessíveis em componentes interativos." },
-    { id: "foco", title: "Gerenciamento de foco", text: "Organizo navegação por teclado, foco visível e retorno do foco." },
-    { id: "formularios", title: "Formulários", text: "Associo rótulos, erros, grupos e campos obrigatórios." },
-    { id: "componentes", title: "Componentes interativos", text: "Reconheço padrões de tabs, accordion, modal e menu." },
+    {
+      id: "estrutura",
+      title: "Conteúdo principal",
+      text: "Qual elemento deve envolver o conteúdo principal e único da página?",
+      options: [
+        { value: 0, label: "<div>" },
+        { value: 1, label: "<section>" },
+        { value: 2, label: "<article>" },
+        { value: 3, label: "<main>" },
+      ],
+    },
+    {
+      id: "titulos",
+      title: "Hierarquia de títulos",
+      text: "Como a hierarquia de títulos deve ser organizada?",
+      options: [
+        { value: 0, label: "Usando apenas <h1> em toda a página" },
+        { value: 1, label: "Usando <h1>, <h2> e <h3> sem ordem" },
+        { value: 2, label: "Começando por <h2> em cada seção" },
+        { value: 3, label: "Um <h1> principal e subtítulos em sequência lógica" },
+      ],
+    },
+    {
+      id: "rotulos",
+      title: "Rótulos de formulário",
+      text: "Qual é a forma mais adequada de identificar um campo de busca?",
+      options: [
+        { value: 0, label: "Somente com placeholder" },
+        { value: 1, label: "Com aria-label em qualquer situação" },
+        { value: 2, label: "Com um <span> antes do campo" },
+        { value: 3, label: "Com <label for=\"busca\"> ligado ao campo pelo id" },
+      ],
+    },
+    {
+      id: "imagens",
+      title: "Texto alternativo",
+      text: "Como uma imagem decorativa deve ser marcada?",
+      options: [
+        { value: 0, label: "Com alt=\"imagem\"" },
+        { value: 1, label: "Com alt sem texto" },
+        { value: 2, label: "Com aria-label=\"imagem decorativa\"" },
+        { value: 3, label: "Com alt=\"\" para não repetir informação" },
+      ],
+    },
+    {
+      id: "listas",
+      title: "Conteúdo em lista",
+      text: "Qual marcação representa corretamente uma lista de itens?",
+      options: [
+        { value: 0, label: "<div><div>Item</div></div>" },
+        { value: 1, label: "<p>Item<br>Item</p>" },
+        { value: 2, label: "<ol><span>Item</span></ol>" },
+        { value: 3, label: "<ul><li>Item</li><li>Outro item</li></ul>" },
+      ],
+    },
+    {
+      id: "botoes",
+      title: "Botões e links",
+      text: "Qual elemento deve ser usado para executar uma ação na página?",
+      options: [
+        { value: 0, label: "<a> sem atributo href" },
+        { value: 1, label: "<span onclick=\"...\">" },
+        { value: 2, label: "<div role=\"button\">" },
+        { value: 3, label: "<button type=\"button\">" },
+      ],
+    },
   ];
 
   function calculatePlacement() {
     const total = Object.values(assessment).reduce((sum, value) => sum + value, 0);
-    const level: KnowledgeLevel = total <= 3 ? "Iniciante"
-      : total <= 7 ? "Básico"
-      : total <= 11 ? "Intermediário"
+    const level: KnowledgeLevel = total <= 5 ? "Iniciante"
+      : total <= 10 ? "Básico"
+      : total <= 14 ? "Intermediário"
       : "Avançado";
-    const recommendation = Object.entries(assessment).sort((first, second) => first[1] - second[1])[0]?.[0];
-    const trackNames: Record<string, string> = {
-      html: "HTML Semântico",
-      aria: "Fundamentos de WAI-ARIA",
-      foco: "Gerenciamento de Foco",
-      formularios: "Formulários Acessíveis",
-      componentes: "Componentes Interativos",
-    };
-    return { level, score: total, recommended: trackNames[recommendation] ?? "HTML Semântico" };
+    return { level, score: total, recommended: "HTML Semântico" };
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -51,16 +104,16 @@ export function AccessForm({ initialRole }: { initialRole: Role }) {
     const alias = name.trim();
     const normalizedEmail = email.trim().toLowerCase();
     if (creating && alias.length < 2) {
-      setError("Informe um apelido fictício com pelo menos 2 caracteres.");
+      setError("Informe um nome com pelo menos 2 caracteres.");
       input.current?.focus();
       return;
     }
     if (!normalizedEmail || !normalizedEmail.includes("@")) {
-      setError("Informe um e-mail fictício válido.");
+      setError("Informe um e-mail válido.");
       return;
     }
     if (password.length < 6) {
-      setError("A senha de demonstração deve ter pelo menos 6 caracteres.");
+      setError("A senha deve ter pelo menos 6 caracteres.");
       return;
     }
     if (creating && role === "estudante" && Object.keys(assessment).length !== questions.length) {
@@ -88,7 +141,7 @@ export function AccessForm({ initialRole }: { initialRole: Role }) {
   return (
     <div className="reference-page access-page">
       <h1>Acesso ao AcessiCode</h1>
-      <p className="page-description">Entre ou crie um perfil de demonstração. Não use uma senha real ou dados pessoais.</p>
+      <p className="page-description">Entre ou crie seu perfil para começar a aprender.</p>
       {demo.role ? (
         <div className="profile-status">
           Perfil ativo <strong>{demo.role === "educador" ? demo.educatorName : demo.studentName}</strong>
@@ -112,14 +165,14 @@ export function AccessForm({ initialRole }: { initialRole: Role }) {
           <button type="button" aria-pressed={creating} onClick={() => setMode("criar")}>Criar perfil</button>
         </div>
         <fieldset>
-          <legend>Perfil de demonstração</legend>
+          <legend>Tipo de perfil</legend>
           <label><input type="radio" name="perfil" value="estudante" checked={role === "estudante"} onChange={() => setRole("estudante")} /> Estudante</label>
           <label><input type="radio" name="perfil" value="educador" checked={role === "educador"} onChange={() => setRole("educador")} /> Educador</label>
         </fieldset>
         {creating ? (
           <>
             <div className="demo-field">
-              <label htmlFor="nickname">Apelido fictício</label>
+              <label htmlFor="nickname">Nome</label>
               <input id="nickname" type="text" ref={input} required maxLength={32} value={name} autoComplete="off"
                 aria-invalid={Boolean(error)}
                 onChange={(event) => { setName(event.target.value); setError(""); }} />
@@ -127,17 +180,12 @@ export function AccessForm({ initialRole }: { initialRole: Role }) {
             {role === "estudante" ? (
               <fieldset className="assessment-fields">
                 <legend>Teste rápido de nivelamento</legend>
-                <p>Responda com sinceridade. A avaliação escolhe seu ponto de partida.</p>
+                <p>Escolha a alternativa correta em cada pergunta sobre HTML semântico.</p>
                 {questions.map((question, questionIndex) => (
                   <fieldset key={question.id}>
                     <legend>{questionIndex + 1}. {question.title}</legend>
                     <p>{question.text}</p>
-                    {[
-                      { value: 0, label: "Ainda não conheço" },
-                      { value: 1, label: "Conhecimento básico" },
-                      { value: 2, label: "Conhecimento intermediário" },
-                      { value: 3, label: "Conhecimento avançado" },
-                    ].map((option) => (
+                    {question.options.map((option) => (
                       <label key={option.value}>
                         <input type="radio" name={question.id} value={option.value}
                           checked={assessment[question.id] === option.value}
@@ -152,19 +200,19 @@ export function AccessForm({ initialRole }: { initialRole: Role }) {
           </>
         ) : null}
         <div className="demo-field">
-          <label htmlFor="email">E-mail fictício</label>
+          <label htmlFor="email">E-mail</label>
           <input id="email" type="email" required maxLength={120} value={email} autoComplete="email"
             onChange={(event) => { setEmail(event.target.value); setError(""); }} />
         </div>
         <div className="demo-field">
-          <label htmlFor="password">Senha de demonstração</label>
+          <label htmlFor="password">Senha</label>
           <input id="password" type="password" required minLength={6} maxLength={64} value={password} autoComplete={creating ? "new-password" : "current-password"}
             aria-invalid={Boolean(error)} aria-describedby={error ? "access-error" : undefined}
             onChange={(event) => { setPassword(event.target.value); setError(""); }} />
         </div>
         <p id="access-error" role="alert">{error}</p>
-        <p>Os dados da atividade são guardados neste navegador. <Link href="/privacidade">Como funciona a privacidade</Link></p>
-        <button type="submit" className="button primary" disabled={!ready}>{creating ? "Criar e entrar" : "Entrar na demonstração"}</button>
+        <p>Os dados da atividade são guardados neste navegador. <Link href="/privacidade">Saiba mais</Link></p>
+        <button type="submit" className="button primary" disabled={!ready}>{creating ? "Criar e entrar" : "Entrar"}</button>
       </form>
       )}
     </div>
