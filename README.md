@@ -16,7 +16,7 @@ O catálogo tem cinco trilhas e 32 lições, organizadas em uma sequência progr
 | Formulários Acessíveis | 6 | Rótulos, campos obrigatórios, grupos, erros e autocomplete |
 | Componentes Interativos | 6 | Abas, accordion, tooltip, menus e modais |
 
-Cada lição começa com uma explicação, exemplo, erro comum, impacto para quem usa e uma lista de verificação. Em seguida, a pessoa pratica no Playground, recebe feedback do validador didático e pode explorar o Blind Mode.
+Cada lição começa com uma explicação, exemplo, erro comum, impacto para quem usa e uma lista de verificação. Em seguida, a pessoa pratica no Playground, recebe feedback do validador didático e pode explorar o simulador de leitor.
 
 ## Executar localmente
 
@@ -34,7 +34,7 @@ Abra [http://localhost:3000](http://localhost:3000). Para verificar a compilaç�
 1. Acesse **Entrar** e escolha **Criar perfil**.
 2. Crie um perfil de estudante com apelido fictício e responda às perguntas de nivelamento. O resultado mostra um nível inicial e recomenda uma trilha.
 3. Abra uma trilha e escolha uma lição. Leia o conceito antes de clicar em **Praticar no Playground**.
-4. Edite o código e use **Run check** para receber feedback sobre o exercício. No **Blind Mode**, explore a saída simulada com o teclado.
+4. Edite o código e use **Run check** para receber feedback sobre o exercício. Use **Ouvir tudo** ou **Ouvir** para acompanhar a leitura na prévia e no editor HTML. Pressione `Esc` para interromper a leitura e focar a prévia.
 5. Consulte **Minha conta** para ver os dados do perfil e o nivelamento. A **Área docente** demonstra progresso e erros registrados no navegador.
 
 ## Limites da demonstração
@@ -44,7 +44,7 @@ Abra [http://localhost:3000](http://localhost:3000). Para verificar a compilaç�
 - Perfil, nivelamento, progresso, tempo de estudo, rascunhos e preferências são mantidos no `localStorage` do navegador. Eles não são sincronizados entre dispositivos.
 - A turma exibida no painel docente é fictícia; os dados de atividade correspondem ao navegador atual.
 - O validador verifica regras específicas dos exercícios. Ele é didático e não substitui uma auditoria WCAG, testes com tecnologias assistivas ou avaliação por pessoas com deficiência.
-- O Blind Mode simula anúncios em texto; o áudio opcional depende das vozes locais disponíveis no navegador.
+- O simulador de leitor apresenta os anúncios em texto. O áudio opcional depende de uma voz local em português disponível no navegador.
 - A prévia de código é executada em um `iframe` isolado e restringe os elementos e atributos aceitos.
 
 Os dados locais podem ser removidos na página **Privacidade**.

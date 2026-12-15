@@ -44,7 +44,7 @@ export function Library({ topic }: { topic: TrackId | "todos" }) {
           <div><dt><kbd>Tab</kbd></dt><dd>Avança para o próximo controle.</dd></div>
           <div><dt><kbd>Shift</kbd> + <kbd>Tab</kbd></dt><dd>Volta para o controle anterior.</dd></div>
           <div><dt><kbd>Enter</kbd> ou <kbd>Espaço</kbd></dt><dd>Ativa um botão em foco.</dd></div>
-          <div><dt><kbd>Esc</kbd></dt><dd>Sai do Blind Mode, quando o foco está no Playground.</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>Interrompe a leitura e move o foco para a prévia no Playground.</dd></div>
         </dl>
       </section>
       <section aria-labelledby="guides-title" className="reference-section">
