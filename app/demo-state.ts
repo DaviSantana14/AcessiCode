@@ -1,4 +1,5 @@
 export type Role = "estudante" | "educador";
+export type KnowledgeLevel = "Não definido" | "Iniciante" | "Básico" | "Intermediário" | "Avançado";
 
 type Preferences = { contrast: boolean; detailed: boolean };
 type Draft = { html: string; css: string };
@@ -7,6 +8,9 @@ export type Demo = {
   role: Role | null;
   studentName: string;
   educatorName: string;
+  accountEmail: string;
+  knowledgeLevel: KnowledgeLevel;
+  knowledgeScores: Record<string, number>;
   preferences: Preferences;
   completed: string[];
   drafts: Record<string, Draft>;
@@ -20,6 +24,9 @@ export const initialDemo: Demo = {
   role: null,
   studentName: "Estudante da demonstração",
   educatorName: "Educador da demonstração",
+  accountEmail: "",
+  knowledgeLevel: "Não definido",
+  knowledgeScores: {},
   preferences: { contrast: false, detailed: false },
   completed: [],
   drafts: {},

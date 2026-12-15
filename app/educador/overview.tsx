@@ -6,9 +6,9 @@ import { lessons, tracks } from "../lessons";
 import { useDemo } from "../platform";
 
 const sampleStudents = [
-  { name: "Ana Ribeiro", progress: [100, 50, 0] },
-  { name: "Caio Alves", progress: [50, 50, 50] },
-  { name: "Lia Santos", progress: [100, 50, 50] },
+  { name: "Ana Ribeiro", progress: [100, 50, 0, 50, 0] },
+  { name: "Caio Alves", progress: [50, 50, 50, 0, 50] },
+  { name: "Lia Santos", progress: [100, 50, 50, 50, 50] },
 ];
 
 export default function Overview() {
@@ -35,7 +35,7 @@ export default function Overview() {
             <h2 id="students-title">Progresso nas trilhas</h2>
             <table className="student-table">
               <caption className="sr-only">Percentual concluído por estudante e trilha</caption>
-              <thead><tr><th scope="col">Estudante</th><th scope="col">HTML</th><th scope="col">WAI-ARIA</th><th scope="col">Foco</th></tr></thead>
+              <thead><tr><th scope="col">Estudante</th>{tracks.map(({ id, title }) => <th scope="col" key={id}>{title}</th>)}</tr></thead>
               <tbody>{[...sampleStudents, { name: demo.studentName, progress }].map(({ name, progress: values }, index) => (
                 <tr key={index}><th scope="row">{name}{index === sampleStudents.length ? <small>Neste navegador</small> : null}</th>
                   {values.map((value, column) => <td key={tracks[column].id}>{value}%</td>)}

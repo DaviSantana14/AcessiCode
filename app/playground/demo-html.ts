@@ -1,7 +1,7 @@
 import type { Lesson, Rule } from "../lessons";
 
-const tags = new Set(["header", "main", "nav", "footer", "aside", "div", "section", "h1", "h2", "h3", "p", "button", "span", "strong", "em", "ul", "li", "a", "input", "label", "select", "option", "textarea"]);
-const attributes = new Set(["aria-label", "aria-labelledby", "aria-hidden", "aria-pressed", "aria-expanded", "disabled", "hidden", "tabindex", "id", "for", "type", "value", "checked", "selected"]);
+const tags = new Set(["header", "main", "nav", "footer", "aside", "div", "section", "h1", "h2", "h3", "p", "button", "span", "strong", "em", "ul", "li", "a", "input", "label", "select", "option", "textarea", "img", "fieldset", "legend"]);
+const attributes = new Set(["aria-label", "aria-labelledby", "aria-hidden", "aria-pressed", "aria-expanded", "aria-controls", "aria-live", "aria-describedby", "aria-invalid", "aria-selected", "aria-modal", "role", "required", "autocomplete", "disabled", "hidden", "tabindex", "id", "for", "type", "value", "checked", "selected", "alt", "src"]);
 
 export function readDemoHtml(code: string) {
   const template = document.createElement("template");
@@ -75,6 +75,64 @@ export function failedRules(lesson: Lesson, html: string, css: string): Rule[] {
       const focusStyle = css.replace(/\/\*[\s\S]*?\*\//g, "").match(/button:focus-visible\s*\{([^{}]*)\}/i)?.[1] ?? "";
       return !/outline\s*:\s*3px\s+solid\s+#2058a7\s*(?:;|$)/i.test(focusStyle)
         || /outline\s*:\s*(?:none|0)\b/i.test(focusStyle);
+    }
+    if (rule.id === "status-ausente") {
+      return !content.querySelector('div[role="status"][aria-live="polite"]');
+    }
+    if (rule.id === "nome-apenas-iconico") {
+      const button = content.querySelector("button");
+      return !button || Boolean(button.querySelector('[aria-hidden="true"]')) || !button.textContent?.trim();
+    }
+    if (rule.id === "tabindex-negativo") {
+      return Boolean(content.querySelector('button[tabindex="-1"]'));
+    }
+    if (rule.id === "titulo-incoerente") {
+      return !content.querySelector("main h2");
+    }
+    if (rule.id === "navegacao-sem-nav") {
+      return !content.querySelector('nav a[href="#catalogo"]');
+    }
+    if (rule.id === "secao-sem-section") {
+      return !content.querySelector("main section h2");
+    }
+    if (rule.id === "lista-sem-ul") {
+      return content.querySelectorAll("main ul li").length < 2;
+    }
+    if (rule.id === "rotulo-formulario-ausente") {
+      return !content.querySelector('label[for="email"]');
+    }
+    if (rule.id === "obrigatorio-ausente") {
+      return !content.querySelector("input#nome[required]");
+    }
+    if (rule.id === "grupo-formulario-ausente") {
+      return !content.querySelector("fieldset legend");
+    }
+    if (rule.id === "erro-descrito") {
+      return !content.querySelector('input[aria-describedby="erro-email"][aria-invalid="true"]');
+    }
+    if (rule.id === "autocomplete-ausente") {
+      return !content.querySelector('input[autocomplete="name"]');
+    }
+    if (rule.id === "erro-nao-acionavel") {
+      return !content.querySelector('p[role="alert"]');
+    }
+    if (rule.id === "tab-sem-estados") {
+      return !content.querySelector('button[role="tab"][aria-selected="true"][aria-controls="painel-1"]');
+    }
+    if (rule.id === "accordion-sem-estado") {
+      return !content.querySelector('button[aria-expanded="false"][aria-controls="detalhes"]');
+    }
+    if (rule.id === "dialog-sem-semantica") {
+      return !content.querySelector('div[role="dialog"][aria-modal="true"]');
+    }
+    if (rule.id === "menu-sem-roles") {
+      return !content.querySelector('ul[role="menu"] li[role="menuitem"]');
+    }
+    if (rule.id === "tooltip-sem-descricao") {
+      return !content.querySelector('button[aria-describedby="ajuda-arquivo"]');
+    }
+    if (rule.id === "fechamento-sem-nome") {
+      return !content.querySelector('button[aria-label="Fechar janela"]');
     }
     return rule.selector ? !content.querySelector(rule.selector) : true;
   });

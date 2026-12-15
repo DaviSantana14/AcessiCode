@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../icons";
 import { lessons, lessonUrl, tracks, type Lesson, type Rule } from "../lessons";
+import { getLessonConcept } from "../lesson-concepts";
 import { useDemo } from "../platform";
 import { failedRules, previewDocument, readDemoHtml, traceReading } from "./demo-html";
 
@@ -21,6 +22,7 @@ export function Exercise({ lessonId, initialReader }: { lessonId: string; initia
 function Workbench({ track, lesson, initialReader }: Props) {
   const { demo, setDemo } = useDemo();
   const { contrast, detailed } = demo.preferences;
+  const [stage, setStage] = useState<"conceito" | "pratica">("conceito");
   const [pane, setPane] = useState<"html" | "css">(lesson.css ? "css" : "html");
   const [result, setResult] = useState<Rule[] | null>(null);
   const [reader, setReader] = useState(initialReader);
@@ -36,8 +38,30 @@ function Workbench({ track, lesson, initialReader }: Props) {
   const lines = draft[pane].split("\n");
   const course = lessons.filter((entry) => entry.track === track.id);
   const number = course.indexOf(lesson) + 1;
-  const nextLesson = lessons[lessons.indexOf(lesson) + 1];
+  const nextLesson = course[number];
   const passed = result?.length === 0;
+  const lessonConcept = getLessonConcept(lesson);
+  const concept = lesson.concept ?? (
+    track.id === "html"
+      ? "HTML semântico usa elementos que descrevem o significado do conteúdo, não apenas sua aparência."
+      : track.id === "aria"
+        ? "WAI-ARIA complementa o HTML quando recursos interativos precisam de nome, função ou estado acessíveis."
+        : track.id === "foco"
+          ? "O gerenciamento de foco garante que pessoas usuárias de teclado saibam onde estão e consigam navegar e agir."
+          : track.id === "formularios"
+            ? "Formulários acessíveis oferecem contexto, instruções, mensagens de erro e recuperação previsíveis."
+            : "Componentes interativos precisam de semântica, estado, associação e navegação consistente."
+  );
+  const impact = lesson.rules[0]?.impact;
+  const keyIdea = track.id === "html"
+    ? "Escolha elementos pelo significado do conteúdo e use títulos e rótulos em uma ordem compreensível."
+    : track.id === "aria"
+      ? "A primeira escolha é o HTML nativo; o ARIA deve complementar nome, função e estado quando não houver alternativa nativa."
+      : track.id === "foco"
+        ? "A ordem do teclado deve seguir o conteúdo visual, os controles devem permanecer visíveis em foco e ações comuns devem funcionar por teclado."
+        : track.id === "formularios"
+          ? "Use rótulos claros, grupos coerentes e erros associados ao campo que precisa ser corrigido."
+          : "Use semântica explícita apenas quando ela representa um padrão real e mantenha estados e teclado previsíveis.";
 
   useEffect(() => {
     setDemo((state) => ({ ...state, currentLesson: lesson.id }));
@@ -136,12 +160,56 @@ function Workbench({ track, lesson, initialReader }: Props) {
         <span className="lesson-time"><Icon name="clock" size={18} /> {lesson.time} min</span>
       </div>
 
-      <section className="instruction" aria-labelledby="exercise-title">
-        <Icon name="bookmark" size={22} />
-        <div><h2 id="exercise-title">Seu exercício</h2><p>{lesson.instruction}</p></div>
-      </section>
+      {stage === "conceito" ? (
+        <section className="lesson-concept" aria-labelledby="concept-title">
+          <p className="concept-label"><Icon name="aria" size={19} /> Aprenda antes de codar</p>
+          <h2 id="concept-title">{lesson.title}</h2>
+          <p className="concept-summary">{lesson.description}</p>
+          <div className="concept-body">
+            <section aria-labelledby="explanation-title">
+              <h3 id="explanation-title">Entenda o conceito</h3>
+              <p>{lessonConcept?.explanation ?? concept}</p>
+            </section>
+            <section aria-labelledby="example-title">
+              <h3 id="example-title">Exemplo</h3>
+              <pre><code>{lessonConcept?.example ?? lesson.example[1]}</code></pre>
+            </section>
+            <section className="concept-caution" aria-labelledby="mistake-title">
+              <h3 id="mistake-title">Erro comum</h3>
+              <p>{lessonConcept?.commonMistake ?? keyIdea}</p>
+            </section>
+            {impact ? (
+              <section aria-labelledby="impact-title">
+                <h3 id="impact-title">Impacto para quem usa</h3>
+                <p>{impact}</p>
+              </section>
+            ) : null}
+            {lessonConcept ? (
+              <section aria-labelledby="checklist-title">
+                <h3 id="checklist-title">Antes de praticar, confira</h3>
+                <ul>{lessonConcept.checklist.map((item) => <li key={item}>{item}</li>)}</ul>
+              </section>
+            ) : null}
+          </div>
+          <div className="concept-actions">
+            <button type="button" className="button primary" onClick={() => setStage("pratica")}>
+              Praticar no Playground <Icon name="arrow" size={17} />
+            </button>
+            <span className="lesson-time"><Icon name="clock" size={18} /> Estimativa: {lesson.time} min</span>
+          </div>
+        </section>
+      ) : (
+        <>
+          <div className="practice-heading">
+            <button type="button" className="text-button" onClick={() => setStage("conceito")}><Icon name="back" size={16} /> Revisar conceito</button>
+            <span>Etapa prática</span>
+          </div>
+          <section className="instruction" aria-labelledby="exercise-title">
+            <Icon name="bookmark" size={22} />
+            <div><h2 id="exercise-title">Pratique no Playground</h2><p>{lesson.instruction}</p></div>
+          </section>
 
-      <div className="workbench">
+          <div className="workbench">
         <section className="editor-panel" aria-labelledby="editor-title">
           <div className="panel-heading"><h2 id="editor-title"><Icon name="code" size={20} /> Editor {pane.toUpperCase()}</h2>
             <button type="button" className="text-button reset-button" onClick={() => setDraft(lesson.starter, lesson.css ?? "")}><Icon name="reset" size={16} /> Restaurar</button>
@@ -191,7 +259,7 @@ function Workbench({ track, lesson, initialReader }: Props) {
       </div>
 
       <div className="check-row">
-        <button type="button" className="button primary" onClick={checkCode}><Icon name="check" size={19} /> Verificar código</button>
+        <button type="button" className="button primary" onClick={checkCode}><Icon name="check" size={19} /> Run check</button>
         {passed ? <Link href={nextLesson ? lessonUrl(nextLesson) : "/"} className="button secondary">
           {nextLesson ? "Próxima lição" : "Concluir percurso"} <Icon name="arrow" size={17} />
         </Link> : null}
@@ -214,6 +282,20 @@ function Workbench({ track, lesson, initialReader }: Props) {
           </div>
         ))}
       </section>
+
+      <section className="evaluation-section" aria-labelledby="evaluation-title">
+        <h2 id="evaluation-title">4.3. Estratégia de Avaliação</h2>
+        <p>A avaliação na plataforma é contínua e essencialmente prática no Playground:</p>
+        <ul>
+          <li><strong>Validação Semântica (Accessible IDE):</strong> o botão Run check aciona o Semantic Validator com Human Impact Feedback.</li>
+          <li><strong>Verificação no Blind Mode:</strong> teste sem visão conferindo a saída simulada do leitor de tela e a ordem de foco por teclado.</li>
+          <li><strong>Conclusão de Lição:</strong> uma lição é considerada concluída ao zerar as violações semânticas, atualizando o progresso e o tempo de estudo.</li>
+          <li><strong>Painel do Educador:</strong> acompanhe o percentual de conclusão por trilha e os erros mais frequentes da turma.</li>
+        </ul>
+        <Link href="/educador" className="text-button">Abrir painel do educador</Link>
+      </section>
+        </>
+      )}
     </div>
   );
 }

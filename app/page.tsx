@@ -49,6 +49,7 @@ export default function Home() {
           <div className="progress-caption"><strong>Seu progresso</strong><span>{done} de {lessons.length} lições</span></div>
           <progress value={done} max={lessons.length} aria-label="Lições concluídas no total" />
           <p className="study-time">Tempo de estudo {studyTime(studySeconds)}</p>
+          {demo.knowledgeLevel !== "Não definido" ? <p className="level-status">Nível de conhecimento <strong>{demo.knowledgeLevel}</strong></p> : null}
         </div>
       </div>
 
@@ -83,7 +84,11 @@ export default function Home() {
               <li key={track.id}>
                 <Link className="track-row" href={`/trilhas/${track.id}`}>
                   <span className={`track-icon ${track.id}`}><Icon name={track.icon} size={23} /></span>
-                  <span className="track-copy"><strong>{track.title}</strong><span>{track.description}</span></span>
+                  <span className="track-copy">
+                    <strong>{track.title}</strong>
+                    <span>{track.description}</span>
+                    <span className="track-details">{track.lessonsCount} lições <span aria-hidden="true">•</span> {track.duration}</span>
+                  </span>
                   <span className="track-progress">
                     <span>{count} de {course.length} lições <span className="sr-only">concluídas</span></span>
                     <progress value={count} max={course.length} aria-hidden="true" />
