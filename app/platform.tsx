@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { Icon } from "./icons";
 import { initialDemo, readDemo, writeDemo, type Demo } from "./demo-state";
@@ -22,6 +22,7 @@ const navigation = [
 
 export function Platform({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [demo, setDemo] = useState(initialDemo);
   const [ready, setReady] = useState(false);
   const { contrast, detailed } = demo.preferences;
@@ -33,6 +34,11 @@ export function Platform({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (ready) writeDemo(demo);
   }, [demo, ready]);
+  useEffect(() => {
+    if (ready && !demo.role && pathname !== "/acesso") {
+      router.replace("/acesso");
+    }
+  }, [ready, demo.role, pathname, router]);
 
   return (
     <Session value={{ demo, ready, setDemo }}>
@@ -59,7 +65,11 @@ export function Platform({ children }: { children: ReactNode }) {
                 onClick={() => setDemo((state) => ({ ...state, preferences: { ...state.preferences, detailed: !state.preferences.detailed } }))}>
                 <Icon name="aria" size={18} /> Leitor de tela
               </button>
-              <Link href="/acesso" className="header-link" aria-current={pathname === "/acesso" ? "page" : undefined}>{demo.role ? "Meu perfil" : "Entrar"}</Link>
+              <Link href={demo.role ? "/conta" : "/acesso"} className="header-link"
+                aria-label={demo.role ? "Minha conta" : "Entrar"}
+                aria-current={pathname === "/conta" || pathname === "/acesso" ? "page" : undefined}>
+                {demo.role ? <Icon name="user" size={21} /> : "Entrar"}
+              </Link>
             </div>
           </div>
         </header>

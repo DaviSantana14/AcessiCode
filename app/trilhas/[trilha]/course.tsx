@@ -15,6 +15,10 @@ export function Course({ track }: { track: (typeof tracks)[number] }) {
       <Link href="/" className="back-link"><Icon name="back" size={17} /> Voltar às trilhas</Link>
       <h1>{track.title}</h1>
       <p className="page-description">{track.description}</p>
+      <dl className="track-summary">
+        <div><dt>Duração</dt><dd>{track.lessonsCount} lições ({track.duration})</dd></div>
+        <div><dt>Principais tópicos</dt><dd>{track.topics}</dd></div>
+      </dl>
       <section className="reference-section" aria-labelledby="course-title">
         <div className="section-heading"><h2 id="course-title">Lições</h2><span>{completed} de {course.length} concluídas</span></div>
         <ol className="course-list">

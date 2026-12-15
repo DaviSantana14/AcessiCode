@@ -15,6 +15,7 @@ const symbols = {
   check: <path d="m5 12 4 4 10-10" />,
   alert: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5m0 4h.01" /></>,
   reset: <path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6" />,
+  user: <><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></>,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof symbols;

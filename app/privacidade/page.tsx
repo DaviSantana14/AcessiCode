@@ -15,7 +15,7 @@ export default function Privacy() {
       <p className="page-description">Use perfis fictícios e evite inserir informações pessoais no editor.</p>
       <section className="reference-section" aria-labelledby="local-data">
         <h2 id="local-data">Dados deste navegador</h2>
-        <p>O navegador guarda o perfil de exemplo, os rascunhos, as preferências, o progresso e contagens das verificações. O painel docente exibe o progresso e os tipos de erro da atividade. As preferências e os rascunhos ficam fora desse painel.</p>
+        <p>O navegador guarda o perfil de exemplo, o e-mail fictício, o nível de conhecimento, os rascunhos, as preferências, o progresso e contagens das verificações. Senhas não são armazenadas nesta demonstração. O painel docente exibe o progresso e os tipos de erro da atividade. As preferências e os rascunhos ficam fora desse painel.</p>
       </section>
       <section className="reference-section" aria-labelledby="clear-data">
         <h2 id="clear-data">Limpar a demonstração</h2>
