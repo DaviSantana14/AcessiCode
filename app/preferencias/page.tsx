@@ -8,7 +8,7 @@ export default function Preferences() {
   return (
     <div className="reference-page preferences-page">
       <h1>Preferências de acessibilidade</h1>
-      <p className="page-description">As escolhas são aplicadas em toda a demonstração e guardadas neste navegador.</p>
+      <p className="page-description">As escolhas são aplicadas em todo o site e guardadas neste navegador.</p>
       <fieldset className="preference-list">
         <legend>Ajustes de uso</legend>
         <label>

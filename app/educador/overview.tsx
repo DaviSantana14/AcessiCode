@@ -26,8 +26,8 @@ export default function Overview() {
     <div className="reference-page">
       <Link href="/" className="back-link"><Icon name="back" size={17} /> Voltar às trilhas</Link>
       <h1>Área docente</h1>
-      <p className="page-description">Acompanhe uma turma fictícia e as verificações deste navegador.</p>
-      {!ready ? <p className="demo-card" role="status">Carregando a demonstração.</p> : demo.role !== "educador" ? (
+      <p className="page-description">Acompanhe o progresso da turma e as verificações deste navegador.</p>
+      {!ready ? <p className="demo-card" role="status">Carregando dados.</p> : demo.role !== "educador" ? (
         <div className="demo-card"><Link className="button primary" href="/acesso?perfil=educador">Escolher perfil de educador</Link></div>
       ) : (
         <>

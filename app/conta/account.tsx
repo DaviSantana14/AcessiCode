@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "../icons";
 import { studyTime } from "../demo-state";
-import { lessons, tracks } from "../lessons";
+import { lessons } from "../lessons";
 import { useDemo } from "../platform";
 
 export default function Account() {
@@ -60,12 +60,16 @@ export default function Account() {
           <h2 id="assessment-title">Resultado do nivelamento</h2>
           <p>Respostas registradas ao criar o perfil:</p>
           <ul className="account-scores">
-            {tracks.map(({ id, title }) => {
-              const score = demo.knowledgeScores[id];
-              if (score === undefined) return null;
-              const levels = ["Ainda não conheço", "Básico", "Intermediário", "Avançado"];
-              return <li key={id}><strong>{title}:</strong> {levels[score] ?? "Não informado"}</li>;
-            })}
+            {[
+              ["estrutura", "Conteúdo principal"],
+              ["titulos", "Hierarquia de títulos"],
+              ["rotulos", "Rótulos de formulário"],
+              ["imagens", "Texto alternativo"],
+              ["listas", "Conteúdo em lista"],
+              ["botoes", "Botões e links"],
+            ].map(([id, title]) => (
+              <li key={id}><strong>{title}:</strong> {demo.knowledgeScores[id]} pontos</li>
+            ))}
           </ul>
         </section>
       ) : null}
@@ -74,7 +78,7 @@ export default function Account() {
         <Link href="/preferencias" className="button secondary">Preferências de acessibilidade</Link>
         <button type="button" className="button primary" onClick={signOut}>Sair da conta</button>
       </section>
-      <p className="account-note">Este perfil de demonstração e seus dados são armazenados apenas neste navegador. O acesso não usa autenticação de servidor.</p>
+      <p className="account-note">Seu perfil e seus dados são armazenados neste navegador.</p>
     </div>
   );
 }

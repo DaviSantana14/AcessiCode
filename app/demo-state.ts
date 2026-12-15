@@ -22,8 +22,8 @@ export type Demo = {
 
 export const initialDemo: Demo = {
   role: null,
-  studentName: "Estudante da demonstração",
-  educatorName: "Educador da demonstração",
+  studentName: "Estudante",
+  educatorName: "Educador",
   accountEmail: "",
   knowledgeLevel: "Não definido",
   knowledgeScores: {},
