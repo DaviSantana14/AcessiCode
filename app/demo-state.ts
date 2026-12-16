@@ -3,6 +3,8 @@ export type KnowledgeLevel = "Não definido" | "Iniciante" | "Básico" | "Interm
 
 type Preferences = { contrast: boolean; detailed: boolean };
 type Draft = { html: string; css: string };
+export type TeacherFeedback = { lessonId: string; message: string };
+export type FailedAttempt = { code: string; ruleIds: string[] };
 
 export type Demo = {
   role: Role | null;
@@ -17,7 +19,11 @@ export type Demo = {
   currentLesson: string | null;
   studySeconds: number;
   checks: number;
+  failedChecks: number;
+  lastCheckPassed: Record<string, boolean>;
+  lastFailedAttempts: Record<string, FailedAttempt>;
   issues: Record<string, number>;
+  feedback: Record<string, TeacherFeedback[]>;
 };
 
 export const initialDemo: Demo = {
@@ -33,7 +39,11 @@ export const initialDemo: Demo = {
   currentLesson: null,
   studySeconds: 0,
   checks: 0,
+  failedChecks: 0,
+  lastCheckPassed: {},
+  lastFailedAttempts: {},
   issues: {},
+  feedback: {},
 };
 
 const key = "acessicode-demo-v1";
@@ -41,7 +51,11 @@ const key = "acessicode-demo-v1";
 export function readDemo(): Demo {
   try {
     const raw = window.localStorage.getItem(key);
-    return raw ? { ...initialDemo, ...JSON.parse(raw) } : initialDemo;
+    if (!raw) return initialDemo;
+    const saved: Partial<Demo> = JSON.parse(raw);
+    // Older lessons had one rule each, so each recorded issue was one failed check.
+    const failedChecks = saved.failedChecks ?? Object.values(saved.issues ?? {}).reduce((sum, count) => sum + count, 0);
+    return { ...initialDemo, ...saved, failedChecks };
   } catch {
     return initialDemo;
   }

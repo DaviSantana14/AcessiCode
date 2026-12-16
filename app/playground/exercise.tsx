@@ -99,11 +99,21 @@ function Workbench({ track, lesson, initialReader }: Props) {
   function checkCode() {
     const failures = failedRules(lesson, draft.html, draft.css);
     setResult(failures);
+    if (demo.role !== "estudante") return;
     setDemo((state) => {
       const issues = { ...state.issues };
       for (const { id } of failures) issues[id] = (issues[id] ?? 0) + 1;
+      const lastFailedAttempts = { ...state.lastFailedAttempts };
+      if (failures.length) {
+        lastFailedAttempts[lesson.id] = {
+          code: lesson.css ? draft.css : draft.html,
+          ruleIds: failures.map((rule) => rule.id),
+        };
+      }
       return {
-        ...state, checks: state.checks + 1, issues,
+        ...state, checks: state.checks + 1, issues, lastFailedAttempts,
+        failedChecks: state.failedChecks + (failures.length ? 1 : 0),
+        lastCheckPassed: { ...state.lastCheckPassed, [lesson.id]: failures.length === 0 },
         completed: failures.length || state.completed.includes(lesson.id) ? state.completed : [...state.completed, lesson.id],
       };
     });

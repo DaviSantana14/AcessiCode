@@ -53,6 +53,21 @@ export default function Home() {
         </div>
       </div>
 
+      {demo.role === "estudante" && demo.feedback.local?.length > 0 && (
+        <section className="student-messages" aria-labelledby="messages-title">
+          <h2 id="messages-title">Feedback docente</h2>
+          {demo.feedback.local.map(({ lessonId, message }, index) => {
+            const exercise = lessons.find((item) => item.id === lessonId);
+            return (
+              <article key={index}>
+                {exercise ? <Link href={lessonUrl(exercise)}>{exercise.title}</Link> : <strong>Orientação geral</strong>}
+                <p>{message}</p>
+              </article>
+            );
+          })}
+        </section>
+      )}
+
       <section className="resume-lesson" aria-labelledby="resume-title">
         <div className="resume-copy">
           <p className="resume-label"><Icon name="bookmark" size={18} /> {finished ? "Revise uma lição" : done || currentLesson ? "Continue de onde parou" : "Sua primeira lição"}</p>
