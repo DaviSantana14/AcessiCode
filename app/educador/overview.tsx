@@ -172,19 +172,7 @@ function StudentReview({ student }: { student: Student }) {
 
 export default function Overview() {
   const { demo, ready } = useDemo();
-  const progress = tracks.map(({ id }) => {
-    const course = lessons.filter((lesson) => lesson.track === id);
-    return Math.round(100 * course.filter((lesson) => demo.completed.includes(lesson.id)).length / course.length);
-  });
-  const localStudent: Student = {
-    id: "local", name: demo.studentName, progress, checks: demo.checks, failedChecks: demo.failedChecks,
-    errors: lessons.map((lesson) => ({
-      lessonId: lesson.id,
-      count: lesson.rules.reduce((sum, rule) => sum + (demo.issues[rule.id] ?? 0), 0),
-      completed: demo.completed.includes(lesson.id),
-      lastPassed: demo.lastCheckPassed[lesson.id],
-    })).filter((error) => error.count > 0),
-  };
+  const [selectedClass, setSelectedClass] = useState<{ name: string; code: string } | null>(null);
   const issues = lessons.flatMap((lesson) => lesson.rules)
     .map((rule) => ({ ...rule, count: demo.issues[rule.id] ?? 0 }))
     .filter(({ count }) => count > 0)
@@ -199,8 +187,41 @@ export default function Overview() {
         <div className="demo-card"><Link className="button primary" href="/acesso?perfil=educador">Escolher perfil de educador</Link></div>
       ) : (
         <>
+          <section aria-labelledby="classes-title" className="reference-section">
+            <h2 id="classes-title">Turmas</h2>
+            <div className="class-list">
+              <article className="class-card">
+                <h3>Turma A</h3>
+                <p>Código: <strong>TURMA-A</strong></p>
+                <button type="button" className="button primary" onClick={() => setSelectedClass({ name: "Turma A", code: "TURMA-A" })}>
+                  Entrar na turma
+                </button>
+              </article>
+              <article className="class-card">
+                <h3>Turma B</h3>
+                <p>Código: <strong>TURMA-B</strong></p>
+                <button type="button" className="button primary" onClick={() => setSelectedClass({ name: "Turma B", code: "TURMA-B" })}>
+                  Entrar na turma
+                </button>
+              </article>
+            </div>
+          </section>
+          {selectedClass ? (
+            <section aria-labelledby="selected-class-title" className="selected-class">
+              <div>
+                <p className="concept-label">Turma selecionada</p>
+                <h2 id="selected-class-title">{selectedClass.name}</h2>
+                <p>Código: <strong>{selectedClass.code}</strong></p>
+              </div>
+              <button type="button" className="button secondary" onClick={() => setSelectedClass(null)}>
+                Voltar às turmas
+              </button>
+            </section>
+          ) : null}
+          {selectedClass ? (
+          <>
           <section aria-labelledby="students-title" className="reference-section">
-            <h2 id="students-title">Desempenho e progresso nas trilhas</h2>
+            <h2 id="students-title">Desempenho da {selectedClass.name}</h2>
             <p>Cada verificação no Playground conta como uma tentativa. Selecione o número de questões para revisar os erros e dar feedback.</p>
             <div className="student-table-wrap" role="region" aria-label="Desempenho por estudante" tabIndex={0}>
               <table className="student-table">
@@ -211,7 +232,7 @@ export default function Overview() {
                   <th scope="col">Erros e feedback</th>
                   {tracks.map(({ id, title }) => <th scope="col" key={id}>{title}</th>)}
                 </tr></thead>
-                <tbody>{[localStudent, ...sampleStudents].map((student) => {
+                <tbody>{sampleStudents.map((student) => {
                   const correct = student.checks - student.failedChecks;
                   return (
                     <tr key={student.id}>
@@ -238,6 +259,8 @@ export default function Overview() {
               <li key={item.id}>{item.issue} <strong>{item.count} {item.count === 1 ? "ocorrência" : "ocorrências"}</strong></li>
             ))}</ol> : <p>As barreiras encontradas no Playground vão aparecer aqui.</p>}
           </section>
+          </>
+          ) : null}
         </>
       )}
     </div>

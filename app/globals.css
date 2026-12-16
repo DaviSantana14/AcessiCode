@@ -446,6 +446,14 @@ input[type="checkbox"], input[type="radio"] { flex: none; width: 1.2rem; height:
   .student-table tbody tr + tr { border-top: 1px solid var(--line-strong); }
 }
 .error-list li { margin-block: .35rem; }
+.class-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; margin-top: .75rem; }
+.class-card { display: grid; align-content: start; gap: .35rem; padding: .85rem; border: 1px solid var(--line-strong); border-radius: .35rem; background: var(--surface); }
+.class-card h3 { margin: 0; font-size: 1.05rem; }
+.class-card p { margin: 0; color: var(--muted); }
+.class-card .button { width: 100%; margin-top: .5rem; }
+.selected-class { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.85rem; padding: 1rem; border: 1px solid var(--green); border-radius: .35rem; background: var(--mint); }
+.selected-class h2 { margin-top: .25rem; }
+.selected-class p:last-child { color: var(--muted); }
 
 .control-group { display: flex; flex-wrap: wrap; gap: .35rem; }
 .control-group button { min-height: 2.75rem; padding: .3rem .7rem; border: 1px solid var(--line-strong); border-radius: .32rem; background: var(--surface); color: var(--ink); font-weight: 700; }

@@ -14,6 +14,8 @@ export function AccessForm({ initialRole }: { initialRole: Role }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState(demo.accountEmail);
   const [password, setPassword] = useState("");
+  const [className, setClassName] = useState(demo.className);
+  const [classCode, setClassCode] = useState(demo.classCode);
   const [error, setError] = useState("");
   const [assessment, setAssessment] = useState<Record<string, number>>({});
   const [placement, setPlacement] = useState<{ level: KnowledgeLevel; score: number; recommended: string } | null>(null);
@@ -116,6 +118,15 @@ export function AccessForm({ initialRole }: { initialRole: Role }) {
       setError("A senha deve ter pelo menos 6 caracteres.");
       return;
     }
+    if (creating && role === "educador" && className.trim().length < 2) {
+      setError("Informe o nome da turma.");
+      return;
+    }
+    const normalizedClassCode = classCode.trim().toUpperCase().replace(/\s+/g, "-");
+    if (creating && (!/^[A-Z0-9-]{4,12}$/.test(normalizedClassCode))) {
+      setError("Informe um código de turma com 4 a 12 letras ou números.");
+      return;
+    }
     if (creating && role === "estudante" && Object.keys(assessment).length !== questions.length) {
       setError("Responda todas as perguntas para concluir o nivelamento.");
       return;
@@ -127,6 +138,8 @@ export function AccessForm({ initialRole }: { initialRole: Role }) {
       studentName: creating && role === "estudante" ? alias : state.studentName,
       educatorName: creating && role === "educador" ? alias : state.educatorName,
       accountEmail: normalizedEmail,
+      className: creating && role === "educador" ? className.trim() : state.className,
+      classCode: creating ? normalizedClassCode : state.classCode,
       knowledgeLevel: result?.level ?? state.knowledgeLevel,
       knowledgeScores: result ? assessment : state.knowledgeScores,
     }));
@@ -177,6 +190,28 @@ export function AccessForm({ initialRole }: { initialRole: Role }) {
                 aria-invalid={Boolean(error)}
                 onChange={(event) => { setName(event.target.value); setError(""); }} />
             </div>
+            {role === "educador" ? (
+              <>
+                <div className="demo-field">
+                  <label htmlFor="class-name">Nome da turma</label>
+                  <input id="class-name" type="text" required maxLength={32} value={className}
+                    onChange={(event) => { setClassName(event.target.value); setError(""); }} />
+                </div>
+                <div className="demo-field">
+                  <label htmlFor="class-code">Código da turma</label>
+                  <input id="class-code" type="text" required minLength={4} maxLength={12} value={classCode}
+                    placeholder="Ex.: TURMA-A" autoComplete="off"
+                    onChange={(event) => { setClassCode(event.target.value.toUpperCase()); setError(""); }} />
+                </div>
+              </>
+            ) : (
+              <div className="demo-field">
+                <label htmlFor="class-code">Código da turma</label>
+                <input id="class-code" type="text" required minLength={4} maxLength={12} value={classCode}
+                  placeholder="Ex.: TURMA-A" autoComplete="off"
+                  onChange={(event) => { setClassCode(event.target.value.toUpperCase()); setError(""); }} />
+              </div>
+            )}
             {role === "estudante" ? (
               <fieldset className="assessment-fields">
                 <legend>Teste rápido de nivelamento</legend>
