@@ -9,6 +9,8 @@ export type Demo = {
   studentName: string;
   educatorName: string;
   accountEmail: string;
+  className: string;
+  classCode: string;
   knowledgeLevel: KnowledgeLevel;
   knowledgeScores: Record<string, number>;
   preferences: Preferences;
@@ -25,6 +27,8 @@ export const initialDemo: Demo = {
   studentName: "Estudante",
   educatorName: "Educador",
   accountEmail: "",
+  className: "",
+  classCode: "",
   knowledgeLevel: "Não definido",
   knowledgeScores: {},
   preferences: { contrast: false, detailed: false },

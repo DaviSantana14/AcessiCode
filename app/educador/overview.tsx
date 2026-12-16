@@ -31,6 +31,25 @@ export default function Overview() {
         <div className="demo-card"><Link className="button primary" href="/acesso?perfil=educador">Escolher perfil de educador</Link></div>
       ) : (
         <>
+          <section aria-labelledby="classes-title" className="reference-section">
+            <h2 id="classes-title">Turmas</h2>
+            <div className="class-list">
+              {demo.className && demo.classCode ? (
+                <article className="class-card">
+                  <h3>{demo.className}</h3>
+                  <p>Código: <strong>{demo.classCode}</strong></p>
+                </article>
+              ) : null}
+              <article className="class-card">
+                <h3>Turma A</h3>
+                <p>Código: <strong>TURMA-A</strong></p>
+              </article>
+              <article className="class-card">
+                <h3>Turma B</h3>
+                <p>Código: <strong>TURMA-B</strong></p>
+              </article>
+            </div>
+          </section>
           <section aria-labelledby="students-title" className="reference-section">
             <h2 id="students-title">Progresso nas trilhas</h2>
             <div className="student-table-wrap" role="region" aria-label="Tabela de progresso nas trilhas" tabIndex={0}>

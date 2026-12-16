@@ -45,6 +45,12 @@ export default function Account() {
           <div><dt>Nome</dt><dd>{name}</dd></div>
           <div><dt>E-mail</dt><dd>{demo.accountEmail || "Não informado"}</dd></div>
           <div><dt>Perfil</dt><dd>{demo.role === "estudante" ? "Estudante" : "Educador"}</dd></div>
+          {demo.classCode ? (
+            <div>
+              <dt>{demo.role === "educador" ? "Turma" : "Código da turma"}</dt>
+              <dd>{demo.role === "educador" && demo.className ? `${demo.className} — ${demo.classCode}` : demo.classCode}</dd>
+            </div>
+          ) : null}
           {demo.role === "estudante" ? (
             <>
               <div><dt>Nível inicial</dt><dd>{demo.knowledgeLevel}</dd></div>
