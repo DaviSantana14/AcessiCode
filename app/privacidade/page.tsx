@@ -15,7 +15,8 @@ export default function Privacy() {
       <p className="page-description">Entenda quais dados são guardados neste navegador.</p>
       <section className="reference-section" aria-labelledby="local-data">
         <h2 id="local-data">Dados deste navegador</h2>
-        <p>O navegador guarda o perfil, o e-mail, o nível de conhecimento, os rascunhos, as preferências, o progresso e as contagens das verificações. A senha não é armazenada. O painel docente exibe o progresso e os tipos de erro da atividade.</p>
+        <p>O navegador guarda o perfil, o e-mail, o nível de conhecimento, os rascunhos, as preferências, o progresso, as contagens das verificações e o feedback docente. A senha não é armazenada.</p>
+        <p>O docente pode consultar o código da última tentativa com erro em cada exercício neste navegador, mesmo depois da correção.</p>
       </section>
       <section className="reference-section" aria-labelledby="clear-data">
         <h2 id="clear-data">Limpar dados locais</h2>

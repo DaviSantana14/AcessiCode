@@ -319,7 +319,53 @@ kbd { display: inline-block; padding: .04rem .25rem; border: 1px solid var(--lin
 .reference-links { margin: .45rem 0 0; padding-left: 1.25rem; }
 .reference-links a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; color: var(--green); font-weight: 700; text-underline-offset: .17em; }
 .student-table-wrap { max-width: 100%; margin-top: .75rem; overflow-x: auto; border: 1px solid var(--line); border-radius: .35rem; }
-.student-table { width: 100%; min-width: 49rem; border-collapse: collapse; table-layout: fixed; }
+.teacher-page { max-width: none; }
+.student-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.student-table thead th:first-child { width: 16%; }
+.student-table thead th:nth-child(2) { width: 10%; }
+.student-table thead th { vertical-align: bottom; font-size: .92rem; }
+.track-score { display: grid; gap: .35rem; width: 90%; }
+.track-score progress { height: .3rem; }
+.student-review { width: min(36rem, 95vw); max-height: 88dvh; }
+.student-review .section-heading { align-items: center; }
+.review-errors { list-style: none; margin: .5rem 0 0; padding: 0; }
+.review-errors li { padding: .65rem 0; border-top: 1px solid var(--line); }
+.attempt-details > strong { display: block; margin: .8rem 0 .35rem; font-size: .92rem; }
+.attempt-details pre {
+  margin: 0;
+  max-height: 16rem;
+  overflow: auto;
+  border: 1px solid var(--deep-line);
+  border-radius: .35rem;
+  background: var(--forest);
+  color: var(--deep-ink);
+  font: .88rem/1.55 var(--mono);
+}
+.attempt-details pre > span { display: grid; grid-template-columns: 2.8rem minmax(0, 1fr); padding: .25rem .5rem .25rem 0; }
+.attempt-details code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.attempt-number { text-align: right; padding-right: .8rem; color: var(--deep-muted); }
+.attempt-details .related-line { background: var(--lime); color: var(--forest); }
+.related-line .attempt-number { color: inherit; font-weight: 700; }
+.student-review form, .student-review label { display: grid; gap: .5rem; }
+.student-review form { margin-block: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.student-review label { font-weight: 700; min-width: 0; }
+.student-review textarea, .student-review select {
+  padding: .6rem;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: .3rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+.student-review .button:disabled { opacity: .65; cursor: default; }
+.student-review [role="status"] { color: var(--green); font-weight: 700; }
+.student-messages { margin-top: 1.5rem; padding: 1rem; border-left: .25rem solid var(--green); background: var(--mint); }
+.student-messages a { color: var(--green); font-weight: 700; }
+.student-review article, .student-messages article { margin-top: .85rem; overflow-wrap: anywhere; white-space: pre-wrap; }
 .student-table th, .student-table td { padding: .55rem; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
 .student-table thead { background: var(--mint); }
 .error-list { padding-left: 1.45rem; }
@@ -388,7 +434,17 @@ input[type="checkbox"], input[type="radio"] { flex: none; width: 1.2rem; height:
 .filter-bar select { width: auto; }
 .filter-bar > span { color: var(--muted); }
 .student-table small { display: block; color: var(--muted); font-weight: 400; }
-.student-table tbody tr:last-child { background: var(--mint); }
+.student-table tbody tr:first-child { background: var(--mint); }
+@media (max-width: 65rem) {
+  .student-table, .student-table tbody { display: block; }
+  .student-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .student-table tbody tr { display: block; padding: .75rem; }
+  .student-table tbody th { display: block; font-size: 1.1rem; }
+  .student-table tbody td { display: flex; align-items: center; justify-content: space-between; gap: .6rem; border: 0; }
+  .student-table tbody td::before { content: attr(data-label); font-weight: 600; }
+  .track-score { flex: 0 0 27%; }
+  .student-table tbody tr + tr { border-top: 1px solid var(--line-strong); }
+}
 .error-list li { margin-block: .35rem; }
 .class-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; margin-top: .75rem; }
 .class-card { padding: .85rem; border: 1px solid var(--line-strong); border-radius: .35rem; background: var(--surface); }
