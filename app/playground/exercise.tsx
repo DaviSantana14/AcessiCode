@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../icons";
 import { lessons, lessonUrl, tracks, type Lesson, type Rule } from "../lessons";
 import { getLessonConcept } from "../lesson-concepts";
 import { useDemo } from "../platform";
-import { failedRules, previewDocument, readDemoHtml, traceReading } from "./demo-html";
+import { failedRules, pageAnnouncements, previewDocument, readDemoHtml, sourceLines, traceReading, type ReadingStep } from "./demo-html";
 
 type Props = { track: (typeof tracks)[number]; lesson: Lesson; initialReader: boolean };
 
@@ -22,19 +22,24 @@ export function Exercise({ lessonId, initialReader }: { lessonId: string; initia
 function Workbench({ track, lesson, initialReader }: Props) {
   const { demo, setDemo } = useDemo();
   const { contrast, detailed } = demo.preferences;
-  const [stage, setStage] = useState<"conceito" | "pratica">("conceito");
+  const [stage, setStage] = useState<"conceito" | "pratica">(initialReader ? "pratica" : "conceito");
   const [pane, setPane] = useState<"html" | "css">(lesson.css ? "css" : "html");
   const [result, setResult] = useState<Rule[] | null>(null);
-  const [reader, setReader] = useState(initialReader);
-  const [announcement, setAnnouncement] = useState("");
   const [audioStatus, setAudioStatus] = useState("");
-  const [readingList, setReadingList] = useState<"controls" | "structure">("controls");
+  const [readingPage, setReadingPage] = useState(false);
+  const [readingLine, setReadingLine] = useState<number | null>(null);
+  const [readingList, setReadingList] = useState<"controls" | "structure">(
+    lesson.id === "estrutura" ? "structure" : "controls"
+  );
+  const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
   const gutter = useRef<HTMLDivElement>(null);
-  const readerToggle = useRef<HTMLButtonElement>(null);
+  const preview = useRef<HTMLIFrameElement>(null);
+  const readerTitle = useRef<HTMLHeadingElement>(null);
   const draft = demo.drafts[lesson.id] ?? { html: lesson.starter, css: lesson.css ?? "" };
   const source = useMemo(() => readDemoHtml(draft.html), [draft.html]);
-  const trace = reader ? traceReading(source.content) : null;
+  const lineByElement = useMemo(() => sourceLines(draft.html, source.content), [draft.html, source]);
+  const trace = useMemo(() => traceReading(source.content), [source]);
   const lines = draft[pane].split("\n");
   const course = lessons.filter((entry) => entry.track === track.id);
   const number = course.indexOf(lesson) + 1;
@@ -78,15 +83,17 @@ function Workbench({ track, lesson, initialReader }: Props) {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", record);
       record();
-      window.speechSynthesis?.cancel();
+      if (speechRef.current) {
+        speechRef.current = null;
+        window.speechSynthesis?.cancel();
+      }
     };
   }, [lesson.id, setDemo]);
 
   function setDraft(html: string, css: string) {
     setDemo((state) => ({ ...state, drafts: { ...state.drafts, [lesson.id]: { html, css } } }));
     setResult(null);
-    setAnnouncement("");
-    setAudioStatus("");
+    resetAudio();
   }
 
   function checkCode() {
@@ -102,27 +109,85 @@ function Workbench({ track, lesson, initialReader }: Props) {
     });
   }
 
-  function toggleReader() {
-    setAnnouncement("");
-    setAudioStatus("");
-    if (reader) window.speechSynthesis?.cancel();
-    setReader(!reader);
+  useLayoutEffect(() => {
+    const field = editor.current;
+    const row = gutter.current?.querySelector<HTMLElement>("[data-reading]");
+    if (!field || !row) return;
+    const top = row.offsetTop;
+    const bottom = top + row.offsetHeight;
+    if (top < field.scrollTop || bottom > field.scrollTop + field.clientHeight) {
+      field.scrollTop = top - 2 * row.offsetHeight;
+    }
+    if (gutter.current) gutter.current.scrollTop = field.scrollTop;
+  }, [readingLine, pane]);
+
+  function highlightReading(element: Element | null) {
+    setReadingLine(element ? lineByElement.get(element) ?? null : null);
+    const doc = preview.current?.contentDocument;
+    if (!doc) return;
+    doc.querySelector("[data-reading]")?.removeAttribute("data-reading");
+    if (!element) return;
+    const id = element.getAttribute("data-preview-id");
+    const target = doc.querySelector(`[data-preview-id="${id}"]`);
+    target?.setAttribute("data-reading", "");
+    target?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
-  function speak() {
+  function resetAudio() {
+    highlightReading(null);
+    if (speechRef.current) {
+      speechRef.current = null;
+      window.speechSynthesis?.cancel();
+    }
+    setReadingPage(false);
+    setAudioStatus("");
+  }
+
+  useEffect(() => {
+    window.speechSynthesis?.getVoices();
+    if (initialReader) readerTitle.current?.focus();
+  }, [initialReader]);
+
+  function speak(announcements: ReadingStep[], wholePage = false) {
+    resetAudio();
+    if (!announcements.length) {
+      setAudioStatus("Nenhum conteúdo disponível para leitura.");
+      return;
+    }
     const speech = window.speechSynthesis;
     const voice = speech?.getVoices().find((option) => option.localService && option.lang.toLowerCase().startsWith("pt"));
     if (!voice) {
       setAudioStatus("Voz local em português indisponível. O anúncio continua disponível em texto.");
       return;
     }
-    const utterance = new SpeechSynthesisUtterance(announcement);
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
-    utterance.onerror = () => setAudioStatus("Não foi possível ler em voz alta. O anúncio continua disponível em texto.");
-    speech.cancel();
-    setAudioStatus("");
-    speech.speak(utterance);
+    setPane("html");
+    setReadingPage(wholePage);
+    const play = (index: number) => {
+      const { element, announcement } = announcements[index];
+      const utterance = new SpeechSynthesisUtterance(announcement);
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+      speechRef.current = utterance;
+      utterance.onstart = () => {
+        if (speechRef.current === utterance) highlightReading(element);
+      };
+      utterance.onend = () => {
+        if (speechRef.current !== utterance) return;
+        highlightReading(null);
+        speechRef.current = null;
+        if (index + 1 < announcements.length) play(index + 1);
+        else setReadingPage(false);
+      };
+      utterance.onerror = () => {
+        if (speechRef.current !== utterance) return;
+        highlightReading(null);
+        speechRef.current = null;
+        setReadingPage(false);
+        setAudioStatus("Não foi possível ler em voz alta. O anúncio continua disponível em texto.");
+      };
+      speech.speak(utterance);
+    };
+    play(0);
   }
 
   function sourceLine(rule: Rule) {
@@ -145,9 +210,9 @@ function Workbench({ track, lesson, initialReader }: Props) {
 
   return (
     <div className="lesson-page" onKeyDown={(event) => {
-      if (reader && event.key === "Escape") {
-        toggleReader();
-        readerToggle.current?.focus();
+      if (event.key === "Escape") {
+        resetAudio();
+        preview.current?.focus();
       }
     }}>
       <Link href={`/trilhas/${track.id}`} className="back-link"><Icon name="back" size={17} /> Voltar para {track.title}</Link>
@@ -201,7 +266,7 @@ function Workbench({ track, lesson, initialReader }: Props) {
       ) : (
         <>
           <div className="practice-heading">
-            <button type="button" className="text-button" onClick={() => setStage("conceito")}><Icon name="back" size={16} /> Revisar conceito</button>
+            <button type="button" className="text-button" onClick={() => { resetAudio(); setStage("conceito"); }}><Icon name="back" size={16} /> Revisar conceito</button>
             <span>Etapa prática</span>
           </div>
           <section className="instruction" aria-labelledby="exercise-title">
@@ -209,51 +274,80 @@ function Workbench({ track, lesson, initialReader }: Props) {
             <div><h2 id="exercise-title">Pratique no Playground</h2><p>{lesson.instruction}</p></div>
           </section>
 
-          <div className="workbench">
-        <section className="editor-panel" aria-labelledby="editor-title">
-          <div className="panel-heading"><h2 id="editor-title"><Icon name="code" size={20} /> Editor {pane.toUpperCase()}</h2>
-            <button type="button" className="text-button reset-button" onClick={() => setDraft(lesson.starter, lesson.css ?? "")}><Icon name="reset" size={16} /> Restaurar</button>
-          </div>
-          <div className="control-group editor-switch" role="group" aria-label="Linguagem do editor">
-            <button type="button" aria-pressed={pane === "html"} onClick={() => setPane("html")}>HTML</button>
-            <button type="button" aria-pressed={pane === "css"} onClick={() => setPane("css")}>CSS</button>
-          </div>
-          <div className="code-area">
-            <div className="line-numbers" ref={gutter} aria-hidden="true">
-              {lines.map((_, index) => <div key={index}>{index + 1}</div>)}
+      <div className="workbench">
+        <div className="editor-preview">
+          <section className="editor-panel" aria-labelledby="editor-title">
+            <div className="panel-heading"><h2 id="editor-title"><Icon name="code" size={20} /> Editor {pane.toUpperCase()}</h2>
+              <button type="button" className="text-button reset-button" onClick={() => setDraft(lesson.starter, lesson.css ?? "")}><Icon name="reset" size={16} /> Restaurar</button>
             </div>
-            <textarea ref={editor} aria-labelledby="editor-title" aria-describedby={detailed ? "editor-help" : undefined} spellCheck={false}
-              autoCapitalize="off" autoComplete="off" wrap="off" maxLength={8000} value={draft[pane]}
-              onScroll={(event) => { if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop; }}
-              onChange={(event) => pane === "html" ? setDraft(event.target.value, draft.css) : setDraft(draft.html, event.target.value)} />
-            {detailed ? <p className="sr-only" id="editor-help">Campo de código de múltiplas linhas. Use Tab para sair do editor e avançar para a prévia.</p> : null}
-          </div>
-        </section>
-
-        <section className="output-panel" aria-labelledby="output-title">
-          <div className="panel-heading"><h2 id="output-title"><Icon name={reader ? "aria" : "layout"} size={20} /> {reader ? "Simulador de leitor" : "Prévia"}</h2>
-            <button ref={readerToggle} type="button" className="text-button reader-toggle" aria-pressed={reader} aria-controls="lesson-output" onClick={toggleReader}>Blind Mode</button>
-          </div>
-          <div id="lesson-output">
-            {trace ? (
-              <div className="reader-output">
-                <p>Saída simulada. Explore com <kbd>Tab</kbd> e <kbd>Shift</kbd> + <kbd>Tab</kbd>. Use <kbd>Esc</kbd> para voltar à prévia.</p>
-                <div className="control-group" role="group" aria-label="Tipo de navegação simulada">
-                  <button type="button" aria-pressed={readingList === "controls"} onClick={() => { setReadingList("controls"); setAnnouncement(""); setAudioStatus(""); }}>Controles</button>
-                  <button type="button" aria-pressed={readingList === "structure"} onClick={() => { setReadingList("structure"); setAnnouncement(""); setAudioStatus(""); }}>Títulos e regiões</button>
-                </div>
-                <div className="reader-keys">
-                  {trace[readingList].length ? trace[readingList].map((item, index) => (
-                    <button key={index} type="button" onFocus={() => setAnnouncement(item)} onClick={() => setAnnouncement(item)} aria-label={`Anúncio ${index + 1}`}>
-                      {index + 1}
-                    </button>
-                  )) : <span>Nenhum elemento desse tipo no exemplo.</span>}
-                </div>
-                <p className="announcement" role="status">{announcement || "Foque um item para ver o anúncio."}</p>
-                {announcement ? <button type="button" className="text-button" onClick={speak}>Ouvir anúncio</button> : null}
-                <p role="status">{audioStatus}</p>
+            <div className="control-group editor-switch" role="group" aria-label="Linguagem do editor">
+              <button type="button" aria-pressed={pane === "html"} onClick={() => setPane("html")}>HTML</button>
+              <button type="button" aria-pressed={pane === "css"} onClick={() => setPane("css")}>CSS</button>
+            </div>
+            <div className="code-area">
+              <div className="line-numbers" ref={gutter} aria-hidden="true">
+                {lines.map((_, index) => (
+                  <div key={index} data-reading={pane === "html" && readingLine === index + 1 ? "" : undefined}>
+                    <span>{index + 1}</span>
+                  </div>
+                ))}
               </div>
-            ) : <iframe sandbox="" title="Prévia do HTML e CSS do exercício" srcDoc={previewDocument(source.innerHTML, draft.css, contrast)} />}
+              <textarea ref={editor} aria-labelledby="editor-title" aria-describedby={detailed ? "editor-help" : undefined} spellCheck={false}
+                autoCapitalize="off" autoComplete="off" wrap="off" maxLength={8000} value={draft[pane]}
+                onScroll={(event) => { if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop; }}
+                onChange={(event) => pane === "html" ? setDraft(event.target.value, draft.css) : setDraft(draft.html, event.target.value)} />
+              {detailed ? <p className="sr-only" id="editor-help">Campo de código de múltiplas linhas. Use Tab para sair do editor e avançar para a prévia.</p> : null}
+            </div>
+          </section>
+
+          <section className="output-panel" aria-labelledby="preview-title">
+            <div className="panel-heading">
+              <h2 id="preview-title"><Icon name="layout" size={20} /> Prévia</h2>
+            </div>
+            <iframe ref={preview} sandbox="allow-same-origin" title="Prévia do HTML e CSS do exercício" srcDoc={previewDocument(source.innerHTML, draft.css, contrast)} />
+          </section>
+        </div>
+
+        <section className="output-panel" aria-labelledby="reader-title">
+          <div className="panel-heading">
+            <h2 id="reader-title" ref={readerTitle} tabIndex={-1}><Icon name="aria" size={20} /> Simulador de leitor</h2>
+          </div>
+          <div className="reader-output">
+            <button type="button" className="button primary"
+              onClick={() => readingPage ? resetAudio() : speak(pageAnnouncements(source.content), true)}>
+              {readingPage ? "Parar leitura" : <><Icon name="play" size={18} /> Ouvir tudo</>}
+            </button>
+            <p role="status">{audioStatus}</p>
+            <div className="control-group" role="group" aria-label="Tipo de navegação simulada">
+              <button type="button" aria-pressed={readingList === "structure"} onClick={() => { resetAudio(); setReadingList("structure"); }}>Estrutura e texto</button>
+              <button type="button" aria-pressed={readingList === "controls"} onClick={() => { resetAudio(); setReadingList("controls"); }}>Controles</button>
+            </div>
+            <p className="reader-guide">
+              {readingList === "structure"
+                ? "Ouça uma região inteira ou escolha um título ou parágrafo para ouvir só esse trecho."
+                : "Botões, links e campos aparecem na ordem de navegação com Tab."}
+            </p>
+            {trace[readingList].length ? (
+              <ol className="reader-list" aria-label="Ordem dos anúncios">
+                {trace[readingList].map(({ element, tag, announcement, explanation }, index) => (
+                  <li key={index}>
+                    <button type="button" aria-describedby={`reason-${index}`} onClick={() => speak([{ element, announcement }])}>
+                      <code aria-hidden="true">&lt;{tag}&gt;</code>
+                      <span>{announcement}</span>
+                      <span className="reader-listen"><Icon name="play" size={16} /> Ouvir</span>
+                    </button>
+                    <p id={`reason-${index}`}>{explanation}</p>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="reader-empty">
+                {readingList === "structure"
+                  ? "Nenhum título, parágrafo ou região visível. Experimente adicionar um <h1> ou <main>."
+                  : "Nenhum controle acessível pelo teclado. Experimente adicionar um <button>."}
+              </p>
+            )}
+            <p className="reader-guide"><kbd>Tab</kbd> avança · <kbd>Shift</kbd> + <kbd>Tab</kbd> volta · <kbd>Esc</kbd> foca a prévia</p>
           </div>
         </section>
       </div>
@@ -288,7 +382,7 @@ function Workbench({ track, lesson, initialReader }: Props) {
         <p>A avaliação na plataforma é contínua e essencialmente prática no Playground:</p>
         <ul>
           <li><strong>Validação Semântica (Accessible IDE):</strong> o botão Run check aciona o Semantic Validator com Human Impact Feedback.</li>
-          <li><strong>Verificação no Blind Mode:</strong> teste sem visão conferindo a saída simulada do leitor de tela e a ordem de foco por teclado.</li>
+          <li><strong>Verificação no simulador de leitor</strong> — confira os anúncios e a ordem de foco pelo teclado.</li>
           <li><strong>Conclusão de Lição:</strong> uma lição é considerada concluída ao zerar as violações semânticas, atualizando o progresso e o tempo de estudo.</li>
           <li><strong>Painel do Educador:</strong> acompanhe o percentual de conclusão por trilha e os erros mais frequentes da turma.</li>
         </ul>
